@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <!--
+    The mine4win icon: a tile with a mine, in the colours of the note4win
+    icon, drawn from scratch. A light blue tile on a white and an amber one,
+    and on it a dark blue mine with a white light. No backdrop. The tiles sit
+    on a 16 unit grid, so they stay readable at 16 px (one grid unit is one
+    pixel there). Rendered to PNG by tools/genicon.
+  -->
+  <defs>
+    <linearGradient id="tile" gradientUnits="userSpaceOnUse" x1="32" y1="16" x2="224" y2="208">
+      <stop offset="0" stop-color="#8AD4FB"/>
+      <stop offset="1" stop-color="#3FA3EA"/>
+    </linearGradient>
+  </defs>
+
+  <!-- the tiles -->
+  <rect x="32" y="48" width="192" height="192" rx="32" fill="#F29A0C"/>
+  <rect x="32" y="32" width="192" height="192" rx="32" fill="#F4F7FA"/>
+  <rect x="32" y="16" width="192" height="192" rx="32" fill="url(#tile)"/>
+
+  <!-- the mine -->
+  <path d="M128 48V176M64 112H192M83 67L173 157M173 67L83 157" fill="none" stroke="#0B4F9E" stroke-width="16" stroke-linecap="round"/>
+  <circle cx="128" cy="112" r="46" fill="#0B4F9E"/>
+  <circle cx="112" cy="96" r="12" fill="#F4F7FA"/>
+</svg>
