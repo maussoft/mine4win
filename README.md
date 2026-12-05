@@ -22,7 +22,7 @@ and the field grows with the window. Nothing is sent anywhere.
   middle button and both buttons at once do the same, as they always did.
 - The tiles are drawn from SVG in the size of the window, so they are sharp in
   a small window and on a large screen. Choosing a level fits the window
-  around the field.
+  around the field, and so do Zoom In and Zoom Out (Options).
 - A game that you leave is kept when you close the window, and goes on where
   it was, with its time.
 - Statistics for each level: played, won, the row of games won and the best
@@ -56,6 +56,9 @@ A custom game is not in the statistics.
 | Ctrl+1 to Ctrl+3 | Beginner, Intermediate, Expert                         |
 | Ctrl+4           | Custom                                                 |
 | F4               | Statistics                                             |
+| Ctrl+Plus        | Zoom In                                                |
+| Ctrl+Minus       | Zoom Out                                               |
+| Ctrl+0           | Restore Default Zoom                                   |
 | Arrows           | Show the cursor, and move it                           |
 | Space or Enter   | Open the cell, or the cells around a number            |
 | F                | Put a flag on the cell, or take it away                |

@@ -34,3 +34,27 @@ func TestLayout(t *testing.T) {
 		t.Errorf("no room: %+v", l)
 	}
 }
+
+func TestZoom(t *testing.T) {
+	for _, scale := range []int{100, 125, 150, 200} {
+		m := ForDPI(func(px int) int { return px * scale / 100 })
+		cell := m.Base
+		for _, dir := range []int{1, -1} {
+			seen := 0
+			for m.Step(cell, dir) != cell {
+				next := m.Step(cell, dir)
+				if (next-cell)*dir <= 0 || next < m.MinCell || next > m.MaxCell {
+					t.Fatalf("%d%%: from %d to %d", scale, cell, next)
+				}
+				cell = next
+				seen++
+			}
+			if seen < len(steps)/2 {
+				t.Errorf("%d%%: ends at %d after %d steps", scale, cell, seen)
+			}
+		}
+		if m.Step(m.Step(m.Base, 1), -1) != m.Base {
+			t.Errorf("%d%%: in and out again is another size", scale)
+		}
+	}
+}

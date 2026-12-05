@@ -32,6 +32,9 @@ const (
 	cmdExit
 	cmdQuestions
 	cmdAnimate
+	cmdZoomIn
+	cmdZoomOut
+	cmdZoomReset
 	cmdHelp
 	cmdUpdate
 	cmdAbout
@@ -43,9 +46,6 @@ const (
 	timerFade  = iota + 1 // tiles that change
 	timerClock            // shows the time of the game
 )
-
-// firstCell is the size of a cell in the first run, at 96 dpi.
-const firstCell = 34
 
 // menuLine is the height of the line between the menu bar and the field, at
 // the top of the client area. It is only seen in dark mode: in light mode
@@ -134,7 +134,11 @@ func buildMenu() win.HMENU {
 	popup("&Game", game...)
 	popup("&Options",
 		cmdQuestions, "&Question Marks",
-		cmdAnimate, "&Animations")
+		cmdAnimate, "&Animations",
+		nil,
+		cmdZoomIn, "Zoom &In\tCtrl+Plus",
+		cmdZoomOut, "Zoom &Out\tCtrl+Minus",
+		cmdZoomReset, "&Restore Default Zoom\tCtrl+0")
 	popup("&Help",
 		cmdHelp, "View &Help\tF1",
 		cmdUpdate, "Check for &Updates...",
@@ -152,6 +156,13 @@ func accelerators() win.HACCEL {
 		{FVirt: ctrl, Key: co.VK('N'), Cmd: cmdNew},
 		{FVirt: co.ACCELF_VIRTKEY, Key: co.VK_F4, Cmd: cmdStatistics},
 		{FVirt: co.ACCELF_VIRTKEY, Key: co.VK_F1, Cmd: cmdHelp},
+		{FVirt: ctrl, Key: co.VK_OEM_PLUS, Cmd: cmdZoomIn},
+		{FVirt: ctrl | co.ACCELF_SHIFT, Key: co.VK_OEM_PLUS, Cmd: cmdZoomIn},
+		{FVirt: ctrl, Key: co.VK_ADD, Cmd: cmdZoomIn},
+		{FVirt: ctrl, Key: co.VK_OEM_MINUS, Cmd: cmdZoomOut},
+		{FVirt: ctrl, Key: co.VK_SUBTRACT, Cmd: cmdZoomOut},
+		{FVirt: ctrl, Key: co.VK('0'), Cmd: cmdZoomReset},
+		{FVirt: ctrl, Key: co.VK_NUMPAD0, Cmd: cmdZoomReset},
 		{FVirt: ctrl, Key: co.VK('1' + len(mines.Levels)), Cmd: cmdCustom},
 	}
 	for i := range mines.Levels {
@@ -237,10 +248,13 @@ func (a *App) events() {
 				a.update(-1)
 			}
 		},
-		cmdAnimate: func() { a.cfg.Animate = !a.cfg.Animate },
-		cmdHelp:    func() { shellOpen(a.wnd.Hwnd(), repoURL+"#readme") },
-		cmdUpdate:  a.checkForUpdates,
-		cmdAbout:   func() { showAbout(a) },
+		cmdAnimate:   func() { a.cfg.Animate = !a.cfg.Animate },
+		cmdZoomIn:    func() { a.zoom(cmdZoomIn) },
+		cmdZoomOut:   func() { a.zoom(cmdZoomOut) },
+		cmdZoomReset: func() { a.zoom(cmdZoomReset) },
+		cmdHelp:      func() { shellOpen(a.wnd.Hwnd(), repoURL+"#readme") },
+		cmdUpdate:    a.checkForUpdates,
+		cmdAbout:     func() { showAbout(a) },
 	}
 	for i, l := range mines.Levels {
 		commands[cmdLevel+uint16(i)] = func() { a.setLevel(l) }
@@ -273,6 +287,9 @@ func (a *App) updateMenu() {
 	}
 	a.menu.CheckMenuItemByCmd(a.cfg.Questions, cmdQuestions)
 	a.menu.CheckMenuItemByCmd(a.cfg.Animate, cmdAnimate)
+	enableItems(a.menu, a.canZoom(cmdZoomIn), cmdZoomIn)
+	enableItems(a.menu, a.canZoom(cmdZoomOut), cmdZoomOut)
+	enableItems(a.menu, a.canZoom(cmdZoomReset), cmdZoomReset)
 }
 
 // ---- the window ----
@@ -293,7 +310,7 @@ func (a *App) restoreWindow() {
 	h := a.wnd.Hwnd()
 	wp, err := h.GetWindowPlacement()
 	if err != nil || !a.cfg.Placed || a.cfg.Width < 100 || a.cfg.Height < 100 {
-		a.wanted = int(dpi(firstCell))
+		a.wanted = a.metrics.Base
 		a.wrapField(a.wanted, true)
 		return
 	}
@@ -302,6 +319,56 @@ func (a *App) restoreWindow() {
 	wp.ShowCmd = co.SW_HIDE
 	wp.SetLength()
 	h.SetWindowPlacement(&wp) // moves it back on screen when needed
+}
+
+// workArea is the part of the screen that a window can take.
+func (a *App) workArea() (image.Rectangle, bool) {
+	info, err := a.wnd.Hwnd().MonitorFromWindow(co.MONITOR_DEFAULTTONEAREST).GetMonitorInfo()
+	if err != nil {
+		return image.Rectangle{}, false
+	}
+	rc := info.RcWork
+	return image.Rect(int(rc.Left), int(rc.Top), int(rc.Right), int(rc.Bottom)), true
+}
+
+// zoomed returns the size of the cells after Zoom In or Zoom Out, which is
+// the size that they have now when the command does nothing. A maximized window
+// has no zoom: the field fills it.
+func (a *App) zoomed(cmd uint16) int {
+	if a.lay == nil {
+		return 0
+	}
+	cell := a.lay.Cell
+	work, ok := a.workArea()
+	if h := a.wnd.Hwnd(); !ok || h.IsZoomed() || h.IsIconic() {
+		return cell
+	}
+	most := a.metrics.Fit(a.game.W, a.game.H, work.Size().Sub(a.frame()))
+	if cmd == cmdZoomIn {
+		return max(cell, min(most, a.metrics.Step(cell, 1)))
+	}
+	return a.metrics.Step(cell, -1)
+}
+
+// canZoom reports whether a zoom command does something. The default zoom
+// also takes the room around the field away, so it is there for any size.
+func (a *App) canZoom(cmd uint16) bool {
+	if cmd == cmdZoomReset {
+		return !a.wnd.Hwnd().IsZoomed()
+	}
+	return a.lay != nil && a.zoomed(cmd) != a.lay.Cell
+}
+
+// zoom makes the cells larger or smaller, and the window with them.
+func (a *App) zoom(cmd uint16) {
+	if !a.canZoom(cmd) {
+		return
+	}
+	a.wanted = a.metrics.Base
+	if cmd != cmdZoomReset {
+		a.wanted = a.zoomed(cmd)
+	}
+	a.wrapField(a.wanted, false)
 }
 
 // wrapField gives the window the size that fits around the field with cells
@@ -315,11 +382,10 @@ func (a *App) wrapField(cell int, center bool) {
 	if err != nil {
 		return
 	}
-	info, err := h.MonitorFromWindow(co.MONITOR_DEFAULTTONEAREST).GetMonitorInfo()
-	if err != nil {
+	work, ok := a.workArea()
+	if !ok {
 		return
 	}
-	work := image.Rect(int(info.RcWork.Left), int(info.RcWork.Top), int(info.RcWork.Right), int(info.RcWork.Bottom))
 	frame := a.frame()
 	cell = min(cell, a.metrics.Fit(a.game.W, a.game.H, work.Size().Sub(frame)))
 	a.given = cell

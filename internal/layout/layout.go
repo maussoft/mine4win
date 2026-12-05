@@ -15,12 +15,14 @@ type Metrics struct {
 	MinWide int // the least width of that line
 	MinCell int
 	MaxCell int
+	Base    int // the size of a cell at a zoom of 100%
 }
 
 // ForDPI returns the metrics of a screen. The function scales a number of
 // pixels at 96 dpi.
 func ForDPI(px func(int) int) Metrics {
-	return Metrics{Margin: px(14), MinHead: px(48), MinWide: px(210), MinCell: px(12), MaxCell: px(120)}
+	return Metrics{Margin: px(14), MinHead: px(48), MinWide: px(210), MinCell: px(12), MaxCell: px(120),
+		Base: px(34)}
 }
 
 // Layout is where everything is in the window.
@@ -30,6 +32,28 @@ type Layout struct {
 	Field      image.Rectangle // all cells
 	Head       image.Rectangle // the mines that are left, the face and the time
 	Face       image.Rectangle
+}
+
+// steps are the zooms that the menu goes through, in percent.
+var steps = []int{50, 60, 75, 90, 100, 125, 150, 175, 200, 250, 300, 350}
+
+// cell returns the size of a cell at a zoom.
+func (m Metrics) cell(percent int) int { return (m.Base*percent + 50) / 100 }
+
+// Step returns the size of the cells one step larger (1) or smaller (-1),
+// or the same size when there is none.
+func (m Metrics) Step(cell, dir int) int {
+	best := cell
+	for _, p := range steps {
+		c := m.cell(p)
+		if dir > 0 && c > cell {
+			return min(c, m.MaxCell)
+		}
+		if dir < 0 && c < cell {
+			best = max(c, m.MinCell)
+		}
+	}
+	return best
 }
 
 func (m Metrics) head(cell int) int { return max(m.MinHead, int(headCells*float64(cell))) }
