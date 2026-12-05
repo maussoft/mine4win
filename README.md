@@ -110,8 +110,6 @@ progress) are in `%APPDATA%\mine4win\settings.json`, and the statistics in
 `statistics.json` next to it. The only network access is the update check you
 start yourself.
 
-![mine4win in dark mode](screenshot2.png)
-
 ## Build (on Linux)
 
 Install the tools once:
