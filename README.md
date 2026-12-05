@@ -10,7 +10,7 @@ colours, the flags, the clock and the face. It only looks like today. The grey
 bevels and the red digits are gone, everything is flat and drawn from vectors,
 and the field grows with the window. Nothing is sent anywhere.
 
-![mine4win](screenshot.png)
+![mine4win](screenshot1.png)
 
 ## Features
 
