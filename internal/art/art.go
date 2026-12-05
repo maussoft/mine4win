@@ -42,6 +42,7 @@ type Palette struct {
 	Pole     color.RGBA // of the flag
 	Question color.RGBA
 	Mine     color.RGBA
+	Bed      color.RGBA // under a mine that is shown
 	Glint    color.RGBA // the light on the mine
 	Burst    color.RGBA // the mine that was opened
 	Cross    color.RGBA // through a flag in the wrong place
@@ -57,16 +58,17 @@ var (
 		Closed: hex(0xB9D3EC), Edge: hex(0x8FB4D9), Hot: hex(0xA3C6E7), Open: hex(0xF1F4F7), Exploded: hex(0xE5484D),
 		Digits: [8]color.RGBA{hex(0x1F6FD1), hex(0x2B8A3E), hex(0xD6333A), hex(0x1B2A80),
 			hex(0x8E1B22), hex(0x0B7F8C), hex(0x30363D), hex(0x75808A)},
-		Flag: hex(0xE0262E), Pole: hex(0x1F2933), Question: hex(0x0B4F9E), Mine: hex(0x22272C), Glint: hex(0xFFFFFF), Burst: hex(0xFFFFFF), Cross: hex(0xD6333A),
+		Flag: hex(0xE0262E), Pole: hex(0x1F2933), Question: hex(0x0B4F9E), Mine: hex(0x22272C), Bed: hex(0xF1F4F7), Glint: hex(0xFFFFFF), Burst: hex(0xFFFFFF), Cross: hex(0xD6333A),
 		Cursor: hex(0x0B4F9E), Face: hex(0xFFC83D), FaceHot: hex(0xFFD666), FaceInk: hex(0x4A3000),
 	}
 	Dark = Palette{
-		Closed: hex(0x3E6195), Hot: hex(0x4E77B0), Edge: hex(0x28426A), Open: hex(0x1D2430), Exploded: hex(0xE5484D),
-		Digits: [8]color.RGBA{hex(0x6FB5FF), hex(0x6EDB8F), hex(0xFF7A85), hex(0xB59CFF),
-			hex(0xFFA76B), hex(0x4FD8E0), hex(0xEEF2F7), hex(0x93A1B3)},
-		Flag: hex(0xFF5C6C), Pole: hex(0xF4F7FB), Question: hex(0xFFFFFF), Mine: hex(0xC9D3E0), Glint: hex(0x1D2430),
-		Burst: hex(0xFFFFFF), Cross: hex(0xFF5C6C), Cursor: hex(0x8FD3FF),
-		Face: hex(0xFFC83D), FaceHot: hex(0xFFD666), FaceInk: hex(0x3A2600),
+		Closed: hex(0x646464), Hot: hex(0x767676), Edge: hex(0x464646), Open: hex(0x2B2B2B), Exploded: hex(0xE5484D),
+		Digits: [8]color.RGBA{hex(0x60CDFF), hex(0x6CCB5F), hex(0xFF7B7F), hex(0xB4A0FF),
+			hex(0xFFA66B), hex(0x4FD8D0), hex(0xFFFFFF), hex(0xA8A8A8)},
+		Flag: hex(0xFF5A5F), Pole: hex(0x000000), Question: hex(0xFFFFFF),
+		// The mines are black in the dark too, so they lie on a lighter tile.
+		Mine: hex(0x000000), Bed: hex(0x969696), Glint: hex(0xFFFFFF), Burst: hex(0x000000), Cross: hex(0xF0323A),
+		Cursor: hex(0x60CDFF), Face: hex(0xFFC83D), FaceHot: hex(0xFFD666), FaceInk: hex(0x3A2600),
 	}
 )
 
@@ -214,13 +216,13 @@ func DrawTile(t Tile, size int, p *Palette) (*image.RGBA, error) {
 		c.tile(p.Open)
 		return c.img, c.figure("question", p.Question, p.Question)
 	case Mine:
-		c.tile(p.Open)
+		c.tile(p.Bed)
 		return c.img, c.figure("mine", p.Mine, p.Glint)
 	case Exploded:
 		c.tile(p.Exploded)
 		return c.img, c.figure("mine", p.Burst, p.Exploded)
 	case Wrong:
-		c.tile(p.Open)
+		c.tile(p.Bed)
 		if err := c.figure("mine", p.Mine, p.Glint); err != nil {
 			return nil, err
 		}
