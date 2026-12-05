@@ -7,7 +7,7 @@
 -->
 <Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
   <Product Id="*" Name="mine4win" Language="1033" Version="$(var.Version)"
-           Manufacturer="Maurits van der Schee" UpgradeCode="EBC0EA53-F9B7-403F-97E4-AB75A9BC0471">
+           Manufacturer="Maussoft B.V." UpgradeCode="EBC0EA53-F9B7-403F-97E4-AB75A9BC0471">
     <Package InstallerVersion="500" Compressed="yes" InstallScope="perUser"
              Description="mine4win $(var.Version)" Comments="Minesweeper for Windows"/>
     <Media Id="1" Cabinet="mine4win.cab" EmbedCab="yes"/>
