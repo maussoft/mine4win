@@ -13,8 +13,8 @@ import (
 	"os"
 	"strconv"
 
-	"github.com/mevdschee/mine4win/internal/art"
-	"github.com/mevdschee/mine4win/internal/layout"
+	"github.com/maussoft/mine4win/internal/art"
+	"github.com/maussoft/mine4win/internal/layout"
 )
 
 func main() {

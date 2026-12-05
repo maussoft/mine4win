@@ -1,4 +1,4 @@
-module github.com/mevdschee/mine4win
+module github.com/maussoft/mine4win
 
 go 1.27.3
 

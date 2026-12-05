@@ -16,7 +16,7 @@
 
     <Icon Id="mine4win.ico" SourceFile="$(var.IconPath)"/>
     <Property Id="ARPPRODUCTICON" Value="mine4win.ico"/>
-    <Property Id="ARPURLINFOABOUT" Value="https://github.com/mevdschee/mine4win"/>
+    <Property Id="ARPURLINFOABOUT" Value="https://github.com/maussoft/mine4win"/>
 
     <Directory Id="TARGETDIR" Name="SourceDir">
       <Directory Id="LocalAppDataFolder">

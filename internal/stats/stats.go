@@ -8,7 +8,7 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/mevdschee/mine4win/internal/config"
+	"github.com/maussoft/mine4win/internal/config"
 )
 
 const file = "statistics.json"

@@ -14,9 +14,9 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/mevdschee/mine4win/internal/art"
-	"github.com/mevdschee/mine4win/internal/layout"
-	"github.com/mevdschee/mine4win/internal/mines"
+	"github.com/maussoft/mine4win/internal/art"
+	"github.com/maussoft/mine4win/internal/layout"
+	"github.com/maussoft/mine4win/internal/mines"
 	"github.com/rodrigocfd/windigo/co"
 	"github.com/rodrigocfd/windigo/ui"
 	"github.com/rodrigocfd/windigo/win"

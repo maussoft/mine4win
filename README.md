@@ -69,7 +69,7 @@ A custom game is not in the statistics.
 ## Install
 
 Download `mine4win-<version>-amd64.msi` from the
-[releases](https://github.com/mevdschee/mine4win/releases) and run it. It
+[releases](https://github.com/maussoft/mine4win/releases) and run it. It
 installs `mine4win.exe` in `%LOCALAPPDATA%\Programs\mine4win` and adds a
 "mine4win" shortcut to the Start menu. It installs for the current user only,
 so it does not need admin rights. Newer versions replace older ones. The

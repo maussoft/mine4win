@@ -8,10 +8,10 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/mevdschee/mine4win/internal/config"
-	"github.com/mevdschee/mine4win/internal/layout"
-	"github.com/mevdschee/mine4win/internal/mines"
-	"github.com/mevdschee/mine4win/internal/stats"
+	"github.com/maussoft/mine4win/internal/config"
+	"github.com/maussoft/mine4win/internal/layout"
+	"github.com/maussoft/mine4win/internal/mines"
+	"github.com/maussoft/mine4win/internal/stats"
 	"github.com/rodrigocfd/windigo/co"
 	"github.com/rodrigocfd/windigo/ui"
 	"github.com/rodrigocfd/windigo/win"
@@ -19,8 +19,8 @@ import (
 
 const (
 	appName = "mine4win"
-	repoURL = "https://github.com/mevdschee/mine4win"
-	author  = "Maurits van der Schee"
+	repoURL = "https://github.com/maussoft/mine4win"
+	author  = "Maussoft B.V."
 	iconId  = 1 // RT_GROUP_ICON "#1" in winres/winres.json
 )
 

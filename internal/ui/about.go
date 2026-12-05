@@ -16,7 +16,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/mevdschee/mine4win/internal/update"
+	"github.com/maussoft/mine4win/internal/update"
 	"github.com/rodrigocfd/windigo/co"
 	"github.com/rodrigocfd/windigo/ui"
 	"github.com/rodrigocfd/windigo/win"
@@ -25,8 +25,8 @@ import (
 func closeModal(wnd *ui.Modal) { wnd.Hwnd().SendMessage(co.WM_CLOSE, 0, 0) }
 
 func showAbout(a *App) {
-	wnd := newModal(a.wnd, ui.OptsModal().Title("About "+appName).Size(ui.Dpi(440, 190)))
-	x, w := 124, 300
+	wnd := newModal(a.wnd, ui.OptsModal().Title("About "+appName).Size(ui.Dpi(460, 190)))
+	x, w := 124, 320
 	text := func(t string, y, h int) *ui.Static {
 		return ui.NewStatic(wnd, ui.OptsStatic().Text(t).Position(ui.Dpi(x, y)).Size(ui.Dpi(w, h)).
 			CtrlStyle(co.SS_LEFT|co.SS_NOPREFIX))
@@ -38,7 +38,7 @@ func showAbout(a *App) {
 	title := text(appName, 20, 34)
 	text(ver, 58, 20)
 	text("Minesweeper for Windows.", 86, 20)
-	text(fmt.Sprintf("© %d %s", max(time.Now().Year(), 2026), author), 114, 20)
+	text(fmt.Sprintf("© %d %s (author: Maurits van der Schee)", max(time.Now().Year(), 2026), author), 114, 20)
 	text("Released under the MIT License.", 136, 20)
 
 	wnd.On().WmCommandAccelMenu(uint16(co.ID_OK), func() { closeModal(wnd) })     // Enter
@@ -48,7 +48,7 @@ func showAbout(a *App) {
 	titleFont := uiFont(-messageFont().Height*2, 600)
 	iconSize := ui.DpiX(72)
 	hInst, _ := a.wnd.Hwnd().HInstance()
-	icon, _, _ := procLoadImageW.Call(uintptr(hInst), iconId, 1, uintptr(iconSize), uintptr(iconSize), 0) // IMAGE_ICON
+	icon := loadIconScaledDown(uintptr(hInst), iconId, iconSize)
 
 	wnd.On().WmCreate(func(_ ui.WmCreate) int {
 		for _, c := range wnd.Hwnd().EnumChildWindows() {
