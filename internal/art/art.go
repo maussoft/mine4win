@@ -61,11 +61,12 @@ var (
 		Cursor: hex(0x0B4F9E), Face: hex(0xFFC83D), FaceHot: hex(0xFFD666), FaceInk: hex(0x4A3000),
 	}
 	Dark = Palette{
-		Closed: hex(0x4A627A), Edge: hex(0x34475A), Hot: hex(0x5A7690), Open: hex(0x272A2D), Exploded: hex(0xD13A40),
-		Digits: [8]color.RGBA{hex(0x6CB6FF), hex(0x6BCB77), hex(0xFF7B7F), hex(0xA9A4FF),
-			hex(0xE08A6A), hex(0x4FD1DB), hex(0xE6EAEE), hex(0x98A2AC)},
-		Flag: hex(0xFF5A5F), Pole: hex(0xF1F4F7), Question: hex(0xD6E8FA), Mine: hex(0xD5DAE0), Glint: hex(0x272A2D), Burst: hex(0xFFFFFF), Cross: hex(0xFF6B70),
-		Cursor: hex(0x60CDFF), Face: hex(0xFFC83D), FaceHot: hex(0xFFD666), FaceInk: hex(0x3A2600),
+		Closed: hex(0x3E6195), Hot: hex(0x4E77B0), Edge: hex(0x28426A), Open: hex(0x1D2430), Exploded: hex(0xE5484D),
+		Digits: [8]color.RGBA{hex(0x6FB5FF), hex(0x6EDB8F), hex(0xFF7A85), hex(0xB59CFF),
+			hex(0xFFA76B), hex(0x4FD8E0), hex(0xEEF2F7), hex(0x93A1B3)},
+		Flag: hex(0xFF5C6C), Pole: hex(0xF4F7FB), Question: hex(0xFFFFFF), Mine: hex(0xC9D3E0), Glint: hex(0x1D2430),
+		Burst: hex(0xFFFFFF), Cross: hex(0xFF5C6C), Cursor: hex(0x8FD3FF),
+		Face: hex(0xFFC83D), FaceHot: hex(0xFFD666), FaceInk: hex(0x3A2600),
 	}
 )
 

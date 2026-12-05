@@ -49,11 +49,13 @@ var (
 		text: rgb(26, 26, 26), textDim: rgb(96, 96, 96), textOff: rgb(168, 168, 168), line: rgb(208, 208, 208),
 		link: rgb(0, 103, 192), barHot: rgb(229, 243, 255),
 	}
+	// Dark is a midnight blue, the same in the window, the menu bar and the
+	// dialogs, and in the title bar where Windows can do that.
 	darkPalette = palette{
-		window: rgb(32, 32, 32), tiles: art.Dark,
-		text: rgb(255, 255, 255), textDim: rgb(168, 168, 168), textOff: rgb(104, 104, 104), line: rgb(58, 58, 58),
-		dialog: rgb(32, 32, 32), field: rgb(45, 45, 45),
-		link: rgb(96, 205, 255), bar: rgb(32, 32, 32), barHot: rgb(61, 61, 61),
+		window: rgb(21, 26, 35), tiles: art.Dark,
+		text: rgb(238, 242, 247), textDim: rgb(147, 161, 179), textOff: rgb(92, 104, 121), line: rgb(38, 46, 59),
+		dialog: rgb(21, 26, 35), field: rgb(35, 43, 56),
+		link: rgb(111, 181, 255), bar: rgb(21, 26, 35), barHot: rgb(43, 54, 72),
 	}
 	darkMode bool
 	colors   palette
@@ -193,6 +195,13 @@ func themeFrame(h win.HWND) {
 	if r, _, _ := procDwmSetWindowAttr.Call(uintptr(h), 20, uintptr(unsafe.Pointer(&v)), 4); r != 0 { // DWMWA_USE_IMMERSIVE_DARK_MODE
 		procDwmSetWindowAttr.Call(uintptr(h), 19, uintptr(unsafe.Pointer(&v)), 4) // before Windows 10 20H1
 	}
+	// The title bar gets the colour of the window, on Windows 11. Elsewhere
+	// the call fails and the title bar has the dark colour of Windows.
+	caption := uint32(0xFFFFFFFF) // DWMWA_COLOR_DEFAULT
+	if darkMode {
+		caption = colors.bar
+	}
+	procDwmSetWindowAttr.Call(uintptr(h), 35, uintptr(unsafe.Pointer(&caption)), 4) // DWMWA_CAPTION_COLOR
 }
 
 // themeControl gives a control in a dialog the look of the current mode.

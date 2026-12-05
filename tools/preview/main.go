@@ -23,7 +23,7 @@ func main() {
 	}
 	colors, back := &art.Light, color.RGBA{0xFF, 0xFF, 0xFF, 0xFF}
 	if len(os.Args) > 2 && os.Args[2] == "dark" {
-		colors, back = &art.Dark, color.RGBA{0x20, 0x20, 0x20, 0xFF}
+		colors, back = &art.Dark, color.RGBA{0x15, 0x1A, 0x23, 0xFF}
 	}
 	cell := 34
 	if len(os.Args) > 3 {
