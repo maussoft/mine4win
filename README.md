@@ -10,7 +10,7 @@ colours, the flags, the clock and the face. It only looks like today. The grey
 bevels and the red digits are gone, everything is flat and drawn from vectors,
 and the field grows with the window. Nothing is sent anywhere.
 
-![mine4win](screenshot1.png) ![mine4win in dark mode](screenshot2.png)
+![mine4win](screenshot1.png)
 
 ## Features
 
@@ -109,6 +109,8 @@ Settings (the level, the options, the window position and the game in
 progress) are in `%APPDATA%\mine4win\settings.json`, and the statistics in
 `statistics.json` next to it. The only network access is the update check you
 start yourself.
+
+![mine4win in dark mode](screenshot2.png)
 
 ## Build (on Linux)
 
