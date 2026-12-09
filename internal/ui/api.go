@@ -111,7 +111,6 @@ const (
 	dtHidePrefix = 0x00100000
 
 	idcArrow = 32512
-	idcWait  = 32514
 	idcHand  = 32649
 )
 
@@ -182,12 +181,6 @@ func boolArg(b bool) uintptr {
 func loadCursor(id uintptr) uintptr {
 	h, _, _ := procLoadCursorW.Call(0, id)
 	return h
-}
-
-// waitCursor shows the hourglass until the returned function is called.
-func waitCursor() func() {
-	old, _, _ := procSetCursor.Call(loadCursor(idcWait))
-	return func() { procSetCursor.Call(old) }
 }
 
 // shellOpen opens a file or URL with its default application.
