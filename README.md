@@ -110,6 +110,10 @@ progress) are in `%APPDATA%\mine4win\settings.json`, and the statistics in
 `statistics.json` next to it. The only network access is the update check you
 start yourself.
 
+mine4win keeps no log. When you record a problem in bugs4win, mine4win sends to
+it what you do and what it does, with pictures of its windows, until you stop the
+recording. What you type in password boxes is left out.
+
 ## Build (on Linux)
 
 Install the tools once:
