@@ -59,6 +59,7 @@ type App struct {
 	menu    win.HMENU
 	cfg     *config.Settings
 	cfgDir  string
+	demo    bool // a made-up game, and nothing is kept
 	stats   stats.Stats
 	version string
 	metrics layout.Metrics
@@ -79,13 +80,22 @@ type App struct {
 	board // the field as it is drawn
 }
 
+// Options are the arguments of the program.
+type Options struct {
+	Demo bool // open with a game that is under way, and keep no settings
+}
+
 // Run shows the main window and returns the exit code.
-func Run(version string) int {
-	a := &App{version: version}
+func Run(version string, opts Options) int {
+	a := &App{version: version, demo: opts.Demo}
 	a.epoch = time.Now()
-	a.cfgDir, _ = config.Dir()
-	a.cfg = config.Load(a.cfgDir)
-	a.stats = stats.Load(a.cfgDir)
+	if a.demo {
+		a.cfg, a.stats = demoSettings(), stats.Stats{}
+	} else {
+		a.cfgDir, _ = config.Dir()
+		a.cfg = config.Load(a.cfgDir)
+		a.stats = stats.Load(a.cfgDir)
+	}
 	a.metrics = layout.ForDPI(func(px int) int { return int(dpi(px)) })
 	initTheme()
 
@@ -414,6 +424,9 @@ func showCommand() co.SW {
 }
 
 func (a *App) saveSettings() {
+	if a.demo {
+		return
+	}
 	h := a.wnd.Hwnd()
 	if wp, err := h.GetWindowPlacement(); err == nil {
 		rc := wp.RcNormalPosition
@@ -427,7 +440,11 @@ func (a *App) saveSettings() {
 	a.cfg.Save(a.cfgDir)
 }
 
-func (a *App) saveStats() { a.stats.Save(a.cfgDir) }
+func (a *App) saveStats() {
+	if !a.demo {
+		a.stats.Save(a.cfgDir)
+	}
+}
 
 // ---- the game ----
 

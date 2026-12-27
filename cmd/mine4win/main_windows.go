@@ -7,6 +7,7 @@ import (
 	"os"
 	"runtime"
 	"runtime/debug"
+	"strings"
 
 	"github.com/maussoft/mine4win/internal/diag"
 	"github.com/maussoft/mine4win/internal/ui"
@@ -29,5 +30,12 @@ func main() {
 		}
 	}()
 
-	diag.Exit(ui.Run(version))
+	var opts ui.Options
+	for _, arg := range os.Args[1:] {
+		switch strings.ToLower(arg) {
+		case "--demo", "/demo":
+			opts.Demo = true
+		}
+	}
+	diag.Exit(ui.Run(version, opts))
 }
